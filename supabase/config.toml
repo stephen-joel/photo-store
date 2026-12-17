@@ -1,0 +1,4 @@
+project_id = "ndlylfsnarmyfqqhmsum"
+
+[functions.shop]
+verify_jwt = false
