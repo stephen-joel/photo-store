@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cart | {brand}</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<section class="tight"><h1>Your cart</h1><div id="lines" style="margin-block:2rem"></div>
+<form id="pay" hidden><h3 id="total"></h3><label>Email for your receipt<input name="email" type="email" required autocomplete="email"></label>
+<button>Pay with M-Pesa or card</button><p>Keep the download page that opens after payment. Its link is how you get your files again.</p><p class="status" id="msg" role="alert"></p></form></section>
+</main>
+<script type="module">
+import { db, $, esc, money, previewUrl, cart, shop, photos, card, SAMPLES } from "./js/app.js";
+async function draw() {
+  const all = await photos();
+  const items = cart.get().map((i) => ({ ...i, p: all.find((p) => p.id === i.id && !p.sample) })).filter((i) => i.p);
+  cart.set(items.map(({ id, licence }) => ({ id, licence })));
+  const price = (i) => i.licence === "commercial" ? i.p.price_commercial : i.p.price_personal;
+  $("#lines").innerHTML = items.length ? items.map((i) => `<div class="line"><img src="${esc(previewUrl(i.p))}" alt="">
+    <div class="grow"><strong>${esc(i.p.title)}</strong><br>${i.licence === "commercial" ? "Commercial" : "Personal"} licence</div>
+    <span>${money(price(i))}</span><button class="quiet" data-id="${esc(i.id)}">Remove</button></div>`).join("")
+    : `<p>Your cart is empty. <a href="gallery.html">Browse the gallery</a>.</p>`;
+  $("#pay").hidden = !items.length;
+  $("#total").textContent = "Total " + money(items.reduce((n, i) => n + price(i), 0));
+}
+$("#lines").onclick = (e) => { const id = e.target.dataset.id; if (id) { cart.remove(id); draw(); } };
+$("#pay").onsubmit = async (e) => {
+  e.preventDefault();
+  const b = $("#pay button"); b.disabled = true; $("#msg").textContent = "";
+  try {
+    const { url } = await shop({ action: "checkout", email: new FormData(e.target).get("email"), items: cart.get() });
+    location.href = url;
+  } catch (err) { $("#msg").textContent = err.message; b.disabled = false; }
+};
+draw().catch((e) => ($("#lines").textContent = e.message));
+</script>
+</body>
+</html>

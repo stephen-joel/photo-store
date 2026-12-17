@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Your downloads | {brand}</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<section class="tight stack"><h1>Your downloads</h1><p class="status" id="msg" role="status">Confirming your payment…</p><div id="files"></div>
+<button class="quiet" id="again" hidden>Check again</button></section>
+</main>
+<script type="module">
+import { db, $, esc, money, previewUrl, cart, shop, photos, card, SAMPLES } from "./js/app.js";
+const q = new URLSearchParams(location.search);
+async function load() {
+  $("#again").hidden = true;
+  try {
+    const r = await shop({ action: "order", order: q.get("order"), token: q.get("token") });
+    if (!r.paid) { $("#msg").textContent = "Payment not confirmed yet. M-Pesa can take a minute."; $("#again").hidden = false; return; }
+    cart.set([]);
+    $("#msg").textContent = "Payment received. Bookmark this page to download again later. Links refresh each visit.";
+    $("#files").innerHTML = r.files.map((f) => `<div class="line"><div class="grow"><strong>${esc(f.title)}</strong><br>${esc(f.licence)} licence</div><a class="button" href="${esc(f.url)}">Download</a></div>`).join("");
+  } catch (e) { $("#msg").textContent = e.message; $("#again").hidden = false; }
+}
+$("#again").onclick = load; load();
+</script>
+</body>
+</html>

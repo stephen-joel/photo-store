@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Contact | {brand}</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<section class="tight stack"><h1>Contact</h1><p>Commissions, licences and print enquiries.</p>
+<form id="f"><label>Name<input name="name" required maxlength="100"></label><label>Email<input name="email" type="email" required maxlength="200"></label>
+<label>Message<textarea name="body" rows="6" required maxlength="4000"></textarea></label><button>Send message</button><p class="status" id="msg" role="status"></p></form></section>
+</main>
+<script type="module">
+import { db, $, esc, money, previewUrl, cart, shop, photos, card, SAMPLES } from "./js/app.js";
+$("#f").onsubmit = async (e) => {
+  e.preventDefault();
+  const b = $("#f button"); b.disabled = true;
+  const { error } = await db.from("messages").insert(Object.fromEntries(new FormData(e.target)));
+  $("#msg").textContent = error ? "Message not sent. Check the fields and try again." : "Message sent.";
+  if (!error) e.target.reset();
+  b.disabled = false;
+};
+</script>
+</body>
+</html>

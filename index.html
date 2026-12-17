@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Home | {brand}</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<section class="hero tight">
+<h1>Own the moment someone else only saw.</h1>
+<div class="hero-row"><p>Original photographs, licensed directly from the photographer. Pay with M-Pesa or card and download the full-resolution file.</p>
+<a class="button" href="gallery.html">Browse the gallery</a></div>
+<div class="strip"><img id="hero" alt=""><i></i><i></i><i></i></div>
+</section>
+<section><h2>Selected work</h2><div class="wall" id="featured" style="margin-top:2rem"></div></section>
+<section class="band"><div class="two"><h2>Need a photograph for your business?</h2>
+<div class="stack"><p>A commercial licence covers your website, packaging, advertising and print. One payment, no renewals.</p><a class="button" href="licence.html">Compare licences</a></div></div></section>
+</main>
+<script type="module">
+import { db, $, esc, money, previewUrl, cart, shop, photos, card, SAMPLES } from "./js/app.js";
+try {
+  const all = await photos();
+  const picks = all.filter((p) => p.featured);
+  const lead = picks[0] ?? all[0];
+  $("#hero").src = previewUrl(lead); $("#hero").alt = lead.title;
+  $("#featured").innerHTML = (picks.length ? picks : all).slice(0, 6).map(card).join("");
+} catch (e) { $("#featured").textContent = e.message; }
+</script>
+</body>
+</html>

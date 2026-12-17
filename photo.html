@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Photo | {brand}</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<section class="tight"><div class="two" id="view"><p>Loading photo…</p></div></section>
+</main>
+<script type="module">
+import { db, $, esc, money, previewUrl, cart, shop, photos, card, SAMPLES } from "./js/app.js";
+try {
+  const all = await photos();
+  const id = new URLSearchParams(location.search).get("id");
+  const p = all.find((x) => x.id === id);
+  if (!p) $("#view").innerHTML = `<p>That photo is not available. <a href="gallery.html">Browse the gallery</a>.</p>`;
+  else {
+    const option = (value, name, note, price, on) => `<label class="choice"><input type="radio" name="licence" value="${value}" ${on ? "checked" : ""}><span><strong>${name}, ${money(price)}</strong><br>${note}</span></label>`;
+    $("#view").innerHTML = `<img src="${esc(previewUrl(p))}" alt="${esc(p.title)}">
+      <div class="stack"><h2>${esc(p.title)}</h2><p>${esc(p.location)}</p><p>${esc(p.description)}</p>
+      <form id="buy"><fieldset aria-label="Licence">
+      ${option("personal", "Personal", "Prints and screens for yourself. No resale.", p.price_personal, true)}
+      ${option("commercial", "Commercial", "Use in your business and marketing.", p.price_commercial)}
+      </fieldset><button ${p.sample ? "disabled" : ""}>${p.sample ? "Sample, not for sale" : "Add to cart"}</button></form>
+      <p class="status" id="done" role="status"></p></div>`;
+    $("#buy").onsubmit = (e) => {
+      e.preventDefault();
+      cart.add(p.id, new FormData(e.target).get("licence"));
+      $("#done").innerHTML = `Added to cart. <a href="cart.html">Go to checkout</a>`;
+    };
+  }
+} catch (e) { $("#view").textContent = e.message; }
+</script>
+</body>
+</html>
